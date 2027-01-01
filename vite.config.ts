@@ -10,7 +10,8 @@ function offlineServiceWorker(): Plugin {
       const assets = Object.keys(bundle)
         .filter((file) => file !== 'sw.js' && file.slice(-4) !== '.map')
         .map((file) => base + file)
-      const precache = [base, base + 'index.html', base + 'manifest.webmanifest', base + 'icons/icon.svg', base + 'icons/maskable.svg', ...assets]
+      const candidates = [base, base + 'index.html', base + 'manifest.webmanifest', base + 'icons/icon.svg', base + 'icons/maskable.svg', ...assets]
+      const precache = candidates.filter((url, index) => candidates.indexOf(url) === index)
       const cacheVersion = assets.reduce((hash, value) => {
         for (let i = 0; i < value.length; i++) hash = (hash * 31 + value.charCodeAt(i)) % 2147483647
         return hash
