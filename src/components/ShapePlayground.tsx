@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { Maximize2, Minimize2 } from 'lucide-react'
 
 type Solid = 'cube' | 'sphere' | 'cylinder' | 'cone' | 'pyramid' | 'torus'
 const solids: { id: Solid; label: string; clue: string }[] = [
@@ -44,13 +45,24 @@ export default function ShapePlayground() {
   const mountRef = useRef<HTMLDivElement>(null)
   const meshRef = useRef<THREE.Mesh | null>(null)
   const colorRef = useRef('#ef6b62')
+  const pointerStarts = useRef(new Map<number, { x: number; y: number }>())
   const [shape, setShape] = useState<Solid>('cube')
   const [autoSpin, setAutoSpin] = useState(false)
   const [selectedColor, setSelectedColor] = useState(crayons[0].value)
   const [paintCount, setPaintCount] = useState(0)
+  const [expanded, setExpanded] = useState(false)
   const selected = solids.find(item => item.id === shape)!
 
   useEffect(() => { colorRef.current = selectedColor }, [selectedColor])
+
+  useEffect(() => {
+    if (!expanded) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [expanded])
 
   useEffect(() => {
     const mount = mountRef.current
@@ -103,6 +115,13 @@ export default function ShapePlayground() {
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
     const paint = (event: PointerEvent) => {
+      const start = pointerStarts.current.get(event.pointerId)
+      pointerStarts.current.delete(event.pointerId)
+      // A tap paints; a drag rotates. Multi-touch gestures are reserved for zoom.
+      if (!start || pointerStarts.current.size > 0) return
+      const dx = event.clientX - start.x
+      const dy = event.clientY - start.y
+      if (dx * dx + dy * dy > 64) return
       const rect = renderer.domElement.getBoundingClientRect()
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
@@ -110,13 +129,19 @@ export default function ShapePlayground() {
       const hit = raycaster.intersectObject(solid, false)[0]
       if (!hit || hit.faceIndex == null) return
       const colors = geometry.getAttribute('color') as THREE.BufferAttribute
-      const start = hit.faceIndex * 3
+      const firstVertex = hit.faceIndex * 3
       const paintColor = new THREE.Color(colorRef.current)
-      for (let i = 0; i < 3; i++) colors.setXYZ(start + i, paintColor.r, paintColor.g, paintColor.b)
+      for (let i = 0; i < 3; i++) colors.setXYZ(firstVertex + i, paintColor.r, paintColor.g, paintColor.b)
       colors.needsUpdate = true
       setPaintCount(count => count + 1)
     }
-    renderer.domElement.addEventListener('pointerdown', paint)
+    const rememberPointer = (event: PointerEvent) => {
+      pointerStarts.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    }
+    const clearPointer = (event: PointerEvent) => { pointerStarts.current.delete(event.pointerId) }
+    renderer.domElement.addEventListener('pointerdown', rememberPointer)
+    renderer.domElement.addEventListener('pointerup', paint)
+    renderer.domElement.addEventListener('pointercancel', clearPointer)
 
     let frame = 0
     let running = true
@@ -132,7 +157,10 @@ export default function ShapePlayground() {
       running = false
       cancelAnimationFrame(frame)
       observer.disconnect()
-      renderer.domElement.removeEventListener('pointerdown', paint)
+      renderer.domElement.removeEventListener('pointerdown', rememberPointer)
+      renderer.domElement.removeEventListener('pointerup', paint)
+      renderer.domElement.removeEventListener('pointercancel', clearPointer)
+      pointerStarts.current.clear()
       controls.dispose()
       meshRef.current = null
       geometry.dispose()
@@ -156,9 +184,18 @@ export default function ShapePlayground() {
     setPaintCount(0)
   }
 
-  return <section className="shape-lab">
-    <div className="shape-lab-heading"><div><span className="lab-kicker">TOUCH • TURN • COLOUR</span><h2>3D Shape Colouring Studio</h2><p>Choose a crayon, then tap the little surface pieces to colour them.</p></div><span className="lab-star">✦</span></div>
-    <div className="shape-lab-stage"><div className="three-mount colour-canvas" ref={mountRef}/><div className="drag-tip">Tap to colour · Drag outside the shape to turn · Pinch to zoom</div></div>
+  return <section className={expanded ? 'shape-lab is-expanded' : 'shape-lab'}>
+    <div className="shape-lab-heading">
+      <div><span className="lab-kicker">TOUCH • TURN • COLOUR</span><h2>3D Shape Colouring Studio</h2><p>Tap to colour. Drag to turn. Pinch to zoom.</p></div>
+      <div className="shape-lab-heading-actions">
+        <button className="expand-studio" type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded}>
+          {expanded ? <Minimize2 size={17}/> : <Maximize2 size={17}/>}
+          {expanded ? 'Exit full screen' : 'Full screen'}
+        </button>
+        {!expanded && <span className="lab-star">✦</span>}
+      </div>
+    </div>
+    <div className="shape-lab-stage"><div className="three-mount colour-canvas" ref={mountRef}/><div className="drag-tip">Tap a shape patch to colour · Drag to rotate · Pinch to zoom</div></div>
     <div className="colour-toolbar">
       <div className="crayon-heading"><strong>Pick a crayon</strong><span>{paintCount} little patches coloured</span></div>
       <div className="crayon-palette" aria-label="Choose a colouring crayon">
