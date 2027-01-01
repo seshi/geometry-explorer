@@ -1,0 +1,18 @@
+{
+  "id": "/geometry-explorer/",
+  "name": "Geometry Explorer",
+  "short_name": "Geometry Explorer",
+  "description": "A playful, visual geometry journey for curious minds.",
+  "start_url": "/geometry-explorer/",
+  "scope": "/geometry-explorer/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f7f5ef",
+  "theme_color": "#f7f5ef",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "/geometry-explorer/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/geometry-explorer/icons/maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

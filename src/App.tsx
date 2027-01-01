@@ -3,6 +3,7 @@ import { marked } from 'marked'
 import { BookOpen, ChevronLeft, ChevronRight, Compass, Menu, Sparkles, Lightbulb, Footprints } from 'lucide-react'
 import { lessons, stages } from './data/lessons'
 import ShapePlayground from './components/ShapePlayground'
+import InstallAppButton from './components/InstallAppButton'
 
 const modules = import.meta.glob('../content/lessons/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 
@@ -56,7 +57,7 @@ export default function App() {
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="./"><span className="brand-mark"><Compass size={21}/></span><span>geometry<span className="brand-light"> explorer</span></span></a>
-      <div className="topbar-right"><span className="grade-pill">A curious mind’s guide · Grades 2–3</span><button className="icon-button mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle chapters"><Menu/></button></div>
+      <div className="topbar-right"><span className="grade-pill">A curious mind’s guide · Grades 2–3</span><InstallAppButton/><button className="icon-button mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle chapters"><Menu/></button></div>
     </header>
     <div className="layout">
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
