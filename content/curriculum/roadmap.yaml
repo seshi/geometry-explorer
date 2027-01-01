@@ -1,36 +1,38 @@
 title: Geometry Explorer
 audience: Grades 2-3
 duration: 12 weeks
+lesson_count: 12
 approach:
   - visual discovery before formal definitions
-  - hands-on construction and observation
-  - puzzles with more than one possible strategy
-  - explain thinking through drawing and conversation
+  - hands-on construction using safe household materials
+  - playful puzzles with more than one possible strategy
+  - draw, build, move, compare and explain
+  - celebrate curiosity and thoughtful attempts; no timed tests
 stages:
   - name: Shape detectives
     weeks: 1-3
-    focus: Shapes, sides, corners, lines and patterns
+    focus: Recognise shapes, count sides and corners, notice lines
     lessons:
       - Meet the shapes
       - Sides, corners and vertices
       - Lines are everywhere
   - name: Angle explorers
     weeks: 4-6
-    focus: Corners, angles and symmetry
+    focus: Compose shapes, notice angles and investigate triangles
     lessons:
       - Build shapes inside shapes
       - Let's discover angles
       - Triangle detectives
   - name: Shape builders
     weeks: 7-9
-    focus: Triangles, polygons and 3D objects
+    focus: Construct triangles, explore polygons and compare 3D solids
     lessons:
       - Triangle construction studio
       - Polygon pattern workshop
       - Meet three-dimensional shapes
   - name: Geometry inventors
     weeks: 10-12
-    focus: Measurement, spatial thinking and projects
+    focus: Compare and measure, use spatial directions, complete a design project
     lessons:
       - Compare and measure
       - Maps, turns and spatial thinking
@@ -40,3 +42,7 @@ progression:
   - Builder
   - Investigator
   - Explainer
+completion_evidence:
+  - a drawing, model, map or pattern made by the learner
+  - a short explanation of one discovery
+  - a reflection on something they changed or would try next
