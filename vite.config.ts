@@ -12,7 +12,7 @@ function offlineServiceWorker(): Plugin {
         .map((file) => base + file)
       const precache = [base, base + 'index.html', base + 'manifest.webmanifest', base + 'icons/icon.svg', base + 'icons/maskable.svg', ...assets]
       const worker = `const CACHE_PREFIX = 'geometry-explorer-'
-const CACHE_NAME = CACHE_PREFIX + 'v1'
+const CACHE_NAME = CACHE_PREFIX + '${cacheVersion}'
 const APP_SCOPE = '/geometry-explorer/'
 const PRECACHE_URLS = ${JSON.stringify([...new Set(precache)])}
 
