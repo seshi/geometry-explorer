@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { marked } from 'marked'
-import { BookOpen, ChevronLeft, ChevronRight, Compass, Menu, Sparkles, Star, Lightbulb, Footprints } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Compass, Menu, Sparkles, Lightbulb, Footprints } from 'lucide-react'
 import { lessons, stages } from './data/lessons'
 
 const modules = import.meta.glob('../content/lessons/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
