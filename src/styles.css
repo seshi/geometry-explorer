@@ -36,3 +36,24 @@
 .answer-feedback{font-size:12px;font-weight:600;line-height:1.5;margin:13px 0 0}
 .feedback-good{color:#3d7950}.feedback-hint{color:#8b6841}
 @media(max-width:600px){.art-scene{height:205px;border-radius:17px;margin:22px 0 17px}.challenge-card{padding:17px}.challenge-options{grid-template-columns:1fr}.choice-button{min-height:44px}.mission-intro{padding:13px}.lesson-content ul{grid-template-columns:1fr}}
+
+
+/* 3D explorer studio */
+.shape-lab{margin:38px 0 34px;padding:22px;background:#fffdf6;border:1px solid #e9e6d9;border-radius:20px;box-shadow:0 8px 28px #354b3610}
+.shape-lab-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.shape-lab-heading h2{font:600 25px 'Fraunces',serif;color:#365540;margin:5px 0}
+.shape-lab-heading p{font-size:12px;color:#7c887e;margin:0}
+.lab-kicker{font-size:9px;letter-spacing:.15em;font-weight:700;color:#9b8659}
+.lab-star{font-size:29px;color:#e5b95e}
+.shape-lab-stage{position:relative;margin-top:17px;border-radius:15px;overflow:hidden;background:#eaf1e8}
+.three-mount{height:270px;width:100%;touch-action:pan-y}
+.three-mount canvas{display:block;width:100%;height:100%;outline:none}
+.drag-tip{position:absolute;left:12px;bottom:10px;background:#fffdf0dc;border-radius:30px;padding:6px 10px;font-size:10px;color:#687c6a;pointer-events:none}
+.solid-picker{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.solid-choice{border:1px solid #e2e5d9;border-radius:30px;background:#fff;color:#637268;padding:8px 13px;font:600 11px 'DM Sans';cursor:pointer}
+.solid-choice.selected{background:#e5efe3;border-color:#9cb89b;color:#345d40}
+.solid-clue{font-size:12px;color:#67776b;line-height:1.6;margin-top:13px;background:#f3f4ec;padding:11px 13px;border-radius:10px}
+.solid-clue strong{color:#405e47}
+.spin-toggle{margin-top:12px;border:0;background:transparent;color:#58775d;text-decoration:underline;text-underline-offset:3px;font:600 11px 'DM Sans';cursor:pointer;padding:4px 0}
+.art-7{background:#f8e8d9}.art-8{background:#f6efd3}.art-9{background:#e3eef2}.art-10{background:#f7e8d9}.art-11{background:#e5edf5}.art-12{background:#e7efe1}
+@media(max-width:600px){.shape-lab{padding:15px;margin:28px 0}.three-mount{height:220px}.shape-lab-heading h2{font-size:22px}.solid-choice{padding:8px 11px}}
