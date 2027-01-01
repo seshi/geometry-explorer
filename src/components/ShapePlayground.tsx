@@ -11,58 +11,76 @@ const solids: { id: Solid; label: string; clue: string }[] = [
   { id: 'pyramid', label: 'Pyramid', clue: 'Triangle faces meet at one top point.' },
   { id: 'torus', label: 'Ring', clue: 'A curved solid with a hole through the middle.' }
 ]
+const crayons = [
+  { name: 'Red', value: '#ef6b62' }, { name: 'Orange', value: '#f49a45' },
+  { name: 'Yellow', value: '#f3cf55' }, { name: 'Green', value: '#69ad79' },
+  { name: 'Blue', value: '#69a8df' }, { name: 'Purple', value: '#a58bd5' },
+  { name: 'Pink', value: '#e995b6' }, { name: 'Brown', value: '#a87955' },
+  { name: 'Black', value: '#343b38' }
+]
+const PAPER = '#ffffff'
 
 function makeGeometry(shape: Solid): THREE.BufferGeometry {
+  let geometry: THREE.BufferGeometry
   switch (shape) {
-    case 'cube': return new THREE.BoxGeometry(1.65, 1.65, 1.65)
-    case 'sphere': return new THREE.SphereGeometry(1.05, 40, 32)
-    case 'cylinder': return new THREE.CylinderGeometry(.78, .78, 1.8, 48)
-    case 'cone': return new THREE.ConeGeometry(1, 1.9, 48)
-    case 'pyramid': return new THREE.ConeGeometry(1.15, 1.7, 4)
-    case 'torus': return new THREE.TorusGeometry(.78, .32, 24, 64)
+    case 'cube': geometry = new THREE.BoxGeometry(1.65, 1.65, 1.65); break
+    case 'sphere': geometry = new THREE.SphereGeometry(1.05, 32, 24); break
+    case 'cylinder': geometry = new THREE.CylinderGeometry(.78, .78, 1.8, 32); break
+    case 'cone': geometry = new THREE.ConeGeometry(1, 1.9, 32); break
+    case 'pyramid': geometry = new THREE.ConeGeometry(1.15, 1.7, 4); break
+    case 'torus': geometry = new THREE.TorusGeometry(.78, .32, 16, 40); break
   }
+  const painted = geometry.toNonIndexed()
+  geometry.dispose()
+  const positions = painted.getAttribute('position')
+  const colors = new Float32Array(positions.count * 3)
+  const white = new THREE.Color(PAPER)
+  for (let i = 0; i < positions.count; i++) white.toArray(colors, i * 3)
+  painted.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  return painted
 }
 
 export default function ShapePlayground() {
   const mountRef = useRef<HTMLDivElement>(null)
+  const meshRef = useRef<THREE.Mesh | null>(null)
+  const colorRef = useRef('#ef6b62')
   const [shape, setShape] = useState<Solid>('cube')
-  const [autoSpin, setAutoSpin] = useState(true)
+  const [autoSpin, setAutoSpin] = useState(false)
+  const [selectedColor, setSelectedColor] = useState(crayons[0].value)
+  const [paintCount, setPaintCount] = useState(0)
   const selected = solids.find(item => item.id === shape)!
+
+  useEffect(() => { colorRef.current = selectedColor }, [selectedColor])
 
   useEffect(() => {
     const mount = mountRef.current
     if (!mount) return
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color('#eaf1e8')
+    scene.background = new THREE.Color('#f5f5f2')
     const camera = new THREE.PerspectiveCamera(38, 1, .1, 100)
     camera.position.set(3.4, 2.5, 4.4)
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.outputColorSpace = THREE.SRGBColorSpace
     mount.appendChild(renderer.domElement)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x999999, 2))
+    const light = new THREE.DirectionalLight(0xffffff, 2)
+    light.position.set(3, 5, 4)
+    scene.add(light)
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x9aaa9a, 2.1))
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2)
-    keyLight.position.set(3, 5, 4)
-    keyLight.castShadow = true
-    scene.add(keyLight)
-    const fillLight = new THREE.DirectionalLight(0xffd99a, 1.1)
-    fillLight.position.set(-4, 1, -3)
-    scene.add(fillLight)
-
-    const material = new THREE.MeshStandardMaterial({ color: '#e99a63', roughness: .34, metalness: .04 })
-    const solid = new THREE.Mesh(makeGeometry(shape), material)
+    const geometry = makeGeometry(shape)
+    const material = new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: .8, metalness: 0 })
+    const solid = new THREE.Mesh(geometry, material)
     solid.castShadow = true
-    solid.receiveShadow = true
     scene.add(solid)
+    meshRef.current = solid
+    const outline = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, shape === 'sphere' || shape === 'torus' ? 24 : 1), new THREE.LineBasicMaterial({ color: '#343b38', transparent: true, opacity: .85 }))
+    solid.add(outline)
 
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(2.25, 64), new THREE.MeshStandardMaterial({ color: '#d8e5d5', roughness: 1 }))
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(2.25, 48), new THREE.MeshBasicMaterial({ color: '#e6e8e3' }))
     floor.rotation.x = -Math.PI / 2
     floor.position.y = -1.15
-    floor.receiveShadow = true
     scene.add(floor)
-
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
     controls.dampingFactor = .06
@@ -82,6 +100,24 @@ export default function ShapePlayground() {
     observer.observe(mount)
     resize()
 
+    const raycaster = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    const paint = (event: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect()
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
+      raycaster.setFromCamera(pointer, camera)
+      const hit = raycaster.intersectObject(solid, false)[0]
+      if (!hit || hit.faceIndex === undefined) return
+      const colors = geometry.getAttribute('color') as THREE.BufferAttribute
+      const start = hit.faceIndex * 3
+      const paintColor = new THREE.Color(colorRef.current)
+      for (let i = 0; i < 3; i++) colors.setXYZ(start + i, paintColor.r, paintColor.g, paintColor.b)
+      colors.needsUpdate = true
+      setPaintCount(count => count + 1)
+    }
+    renderer.domElement.addEventListener('pointerdown', paint)
+
     let frame = 0
     let running = true
     const animate = () => {
@@ -92,14 +128,17 @@ export default function ShapePlayground() {
       renderer.render(scene, camera)
     }
     animate()
-
     return () => {
       running = false
       cancelAnimationFrame(frame)
       observer.disconnect()
+      renderer.domElement.removeEventListener('pointerdown', paint)
       controls.dispose()
-      solid.geometry.dispose()
+      meshRef.current = null
+      geometry.dispose()
       material.dispose()
+      outline.geometry.dispose()
+      ;(outline.material as THREE.Material).dispose()
       floor.geometry.dispose()
       ;(floor.material as THREE.Material).dispose()
       renderer.dispose()
@@ -107,13 +146,31 @@ export default function ShapePlayground() {
     }
   }, [shape, autoSpin])
 
+  const reset = () => {
+    const mesh = meshRef.current
+    if (!mesh) return
+    const colors = mesh.geometry.getAttribute('color') as THREE.BufferAttribute
+    const white = new THREE.Color(PAPER)
+    for (let i = 0; i < colors.count; i++) colors.setXYZ(i, white.r, white.g, white.b)
+    colors.needsUpdate = true
+    setPaintCount(0)
+  }
+
   return <section className="shape-lab">
-    <div className="shape-lab-heading"><div><span className="lab-kicker">TOUCH • TURN • DISCOVER</span><h2>3D Shape Playground</h2><p>Pick a solid, then drag it to look at every side.</p></div><span className="lab-star">✦</span></div>
-    <div className="shape-lab-stage"><div className="three-mount" ref={mountRef}/><div className="drag-tip">↻ Drag to turn · Pinch or scroll to zoom</div></div>
+    <div className="shape-lab-heading"><div><span className="lab-kicker">TOUCH • TURN • COLOUR</span><h2>3D Shape Colouring Studio</h2><p>Choose a crayon, then tap the little surface pieces to colour them.</p></div><span className="lab-star">✦</span></div>
+    <div className="shape-lab-stage"><div className="three-mount colour-canvas" ref={mountRef}/><div className="drag-tip">Tap to colour · Drag outside the shape to turn · Pinch to zoom</div></div>
+    <div className="colour-toolbar">
+      <div className="crayon-heading"><strong>Pick a crayon</strong><span>{paintCount} little patches coloured</span></div>
+      <div className="crayon-palette" aria-label="Choose a colouring crayon">
+        {crayons.map(crayon => <button key={crayon.name} type="button" title={crayon.name} aria-label={crayon.name} aria-pressed={selectedColor === crayon.value} className={selectedColor === crayon.value ? 'crayon selected' : 'crayon'} style={{ '--crayon': crayon.value } as React.CSSProperties} onClick={() => setSelectedColor(crayon.value)} />)}
+        <button type="button" className="crayon-eraser" onClick={() => setSelectedColor(PAPER)} aria-pressed={selectedColor === PAPER}>□ Eraser</button>
+      </div>
+      <div className="colour-actions"><span>Colour one small patch at a time.</span><button type="button" onClick={reset}>Start over</button></div>
+    </div>
     <div className="solid-picker" aria-label="Choose a 3D shape">
-      {solids.map(item => <button key={item.id} className={shape === item.id ? 'solid-choice selected' : 'solid-choice'} onClick={() => setShape(item.id)}>{item.label}</button>)}
+      {solids.map(item => <button key={item.id} type="button" className={shape === item.id ? 'solid-choice selected' : 'solid-choice'} onClick={() => { setShape(item.id); setPaintCount(0) }}>{item.label}</button>)}
     </div>
     <div className="solid-clue"><strong>{selected.label} clue:</strong> {selected.clue}</div>
-    <button className="spin-toggle" onClick={() => setAutoSpin(value => !value)}>{autoSpin ? 'Pause the spin' : 'Spin it for me'}</button>
+    <button className="spin-toggle" type="button" onClick={() => setAutoSpin(value => !value)}>{autoSpin ? 'Pause the spin' : 'Spin it for me'}</button>
   </section>
 }
