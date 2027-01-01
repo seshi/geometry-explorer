@@ -108,3 +108,23 @@
   .shape-lab.is-expanded .crayon{width:34px;height:34px}
   .shape-lab.is-expanded .solid-clue{padding:7px 10px}
 }
+
+
+/* Progressive Web App install affordance */
+.pwa-install-wrap{position:relative;display:flex;align-items:center}
+.pwa-install-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #d7e2d7;border-radius:999px;background:#fff;color:#42634a;font:600 12px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.pwa-install-button:hover{background:#eef4ed}
+.pwa-install-button:focus-visible,.pwa-help-close:focus-visible{outline:3px solid #779b7d;outline-offset:3px}
+.pwa-installed{font:600 11px 'DM Sans',sans-serif;color:#54785d;white-space:nowrap}
+.pwa-install-help{position:absolute;z-index:30;right:0;top:calc(100% + 10px);width:min(310px,calc(100vw - 28px));padding:17px 18px;border:1px solid #e1e5dc;border-radius:15px;background:#fffdf8;box-shadow:0 12px 32px #344b3624;color:#3e5144;font:13px/1.55 'DM Sans',sans-serif}
+.pwa-install-help strong{display:block;margin:0 24px 8px 0;font-size:14px}
+.pwa-install-help p{margin:0 0 10px}
+.pwa-install-help small{display:block;color:#718071;font-size:11px}
+.pwa-help-close{position:absolute;right:9px;top:9px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#526354;cursor:pointer}
+.inline-share-icon{vertical-align:-2px}
+@media(max-width:600px){
+ .topbar-right{gap:8px}
+ .pwa-install-button{min-height:40px;padding:8px 10px;font-size:11px}
+ .pwa-install-button span{display:inline}
+ .pwa-installed{font-size:10px}
+}
