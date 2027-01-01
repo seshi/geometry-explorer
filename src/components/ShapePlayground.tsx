@@ -108,7 +108,7 @@ export default function ShapePlayground() {
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1
       raycaster.setFromCamera(pointer, camera)
       const hit = raycaster.intersectObject(solid, false)[0]
-      if (!hit || hit.faceIndex === undefined) return
+      if (!hit || hit.faceIndex == null) return
       const colors = geometry.getAttribute('color') as THREE.BufferAttribute
       const start = hit.faceIndex * 3
       const paintColor = new THREE.Color(colorRef.current)
