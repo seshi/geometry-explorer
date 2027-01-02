@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { marked } from 'marked'
-import { BookOpen, ChevronLeft, ChevronRight, Compass, List, Sparkles, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Compass, List, Sparkles, X } from 'lucide-react'
 import { lessons, stages } from './data/lessons'
 import ShapePlayground from './components/ShapePlayground'
 import InstallAppButton from './components/InstallAppButton'
