@@ -44,7 +44,8 @@ function LearningBuddy({lessonTitle,pageTitle,pageKind,pageNumber,pageCount,chal
  useEffect(()=>{if(answer===challenge[2]&&pageKind==='challenge')speak('Brilliant! You worked it out. I love how you kept thinking.');},[answer]);
  return <aside className="learning-buddy" aria-label="Pip learning companion"><div className="buddy-avatar" aria-hidden="true">✦</div><div className="buddy-main"><div className="buddy-title"><strong>Meet Pip</strong><span>{listening?'Listening…':'Your learning buddy'}</span></div><p aria-live="polite">{message}</p><div className="buddy-actions"><button onClick={hint}><Sparkles size={17}/> Hint</button><button onClick={repeat}><Volume2 size={17}/> Repeat</button><button className={listening?'buddy-listening':''} onClick={listen}><Mic size={17}/>{listening?'Listening':'Talk to Pip'}</button><button className="buddy-sound" aria-label={muted?'Turn voice on':'Mute voice'} onClick={()=>{setMuted(v=>!v);if(!muted&&'speechSynthesis' in window)window.speechSynthesis.cancel()}}>{muted?<VolumeX size={17}/>:<Volume2 size={17}/>}</button></div></div></aside>
 }
-\nexport default function App() {
+
+export default function App() {
  const [active,setActive]=useState(0),[pageIndex,setPageIndex]=useState(0),[menuOpen,setMenuOpen]=useState(false),[completed,setCompleted]=useState<string[]>([]),[answer,setAnswer]=useState<number|null>(null)
  const touchStart=useRef<{x:number;y:number}|null>(null)
  const lesson=lessons[active]
