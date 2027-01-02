@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { marked } from 'marked'
-import { ChevronLeft, ChevronRight, Compass, List, Sparkles, X, Mic, Volume2, VolumeX, MessageCircle } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Compass, List, Sparkles, X, Mic, Volume2, VolumeX } from 'lucide-react'
 import { lessons, stages } from './data/lessons'
 import ShapePlayground from './components/ShapePlayground'
 import InstallAppButton from './components/InstallAppButton'
@@ -31,8 +31,8 @@ function LessonArt({index}:{index:number}) {
  return <div className="book-art" style={{background:colors[index]}}><svg viewBox="0 0 520 220"><circle cx="105" cy="110" r="48"/><rect x="205" y="62" width="95" height="95" rx="8"/><path d="M365 160 L415 60 L465 160 Z"/></svg><span>LOOK · THINK · DISCOVER</span></div>
 }
 
-type BuddyProps = { lessonTitle:string; pageTitle:string; pageKind:Page['kind']; pageNumber:number; pageCount:number; challenge:typeof challenges[number]; answer:number|null; onTurn:(n:number)=>void; onAnswer:(n:number)=>void }
-function LearningBuddy({lessonTitle,pageTitle,pageKind,pageNumber,pageCount,challenge,answer,onTurn,onAnswer}:BuddyProps) {
+type BuddyProps = { lessonTitle:string; pageTitle:string; pageKind:Page['kind']; challenge:typeof challenges[number]; answer:number|null; onTurn:(n:number)=>void; onAnswer:(n:number)=>void }
+function LearningBuddy({lessonTitle,pageTitle,pageKind,challenge,answer,onTurn,onAnswer}:BuddyProps) {
  const [listening,setListening]=useState(false),[muted,setMuted]=useState(false),[message,setMessage]=useState('Hi explorer! I’m Pip. I’ll be right here if you need a clue.');
  const recognition=useRef<any>(null);
  const speak=(words:string)=>{setMessage(words);if(muted||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(words);utterance.lang='en-IN';utterance.rate=.88;utterance.pitch=1.12;window.speechSynthesis.speak(utterance)};
@@ -69,5 +69,5 @@ export default function App() {
  {page.kind==='play'&&<div className="book-activity-page"><div className="book-page-heading"><span>YOUR TURN TO PLAY</span><h1>Colour and turn a 3D shape!</h1><p>Choose a crayon, then tap, drag and explore.</p></div><ShapePlayground/></div>}
  {page.kind==='challenge'&&<div className="book-challenge-page"><div className="book-page-heading"><span>PAUSE AND THINK</span><h1>Can you solve this?</h1></div><div className="book-question">{challenge[0]}</div><div className="book-choices">{challenge[1].map((choice,i)=><button key={choice} className={answer===i?(i===challenge[2]?'correct':'try-again'):''} onClick={()=>setAnswer(i)}><b>{String.fromCharCode(65+i)}</b>{choice}{answer===i&&<span>{i===challenge[2]?'✓':'↻'}</span>}</button>)}</div>{answer!==null&&<p className="book-feedback">{answer===challenge[2]?'Brilliant noticing! You found it. ⭐':'Good try! Here is a clue: '+challenge[3]}</p>}</div>}
  {page.kind==='finish'&&<div className="book-finish-page"><Sparkles size={46}/><span>ADVENTURE COMPLETE</span><h1>What did you discover?</h1><p>Tell someone what surprised you, or draw your own example.</p><button className="book-primary" onClick={()=>setCompleted(old=>old.includes(lesson.id)?old:[...old,lesson.id])}>{completed.includes(lesson.id)?'Adventure explored ✓':'I explored this!'}</button><button className="book-next-adventure" onClick={()=>chooseLesson(active<lessons.length-1?active+1:0)}>{active<lessons.length-1?'Start the next adventure':'Explore again'} <ChevronRight/></button></div>}
- </section><nav className="book-navigation"><button disabled={pageIndex===0} onClick={()=>turn(-1)}><ChevronLeft/><span>Back</span></button><div className="book-page-dots">{pages.map((_,i)=><button key={i} aria-label={'Go to page '+(i+1)} aria-current={i===pageIndex?'page':undefined} className={i===pageIndex?'active':''} onClick={()=>setPageIndex(i)}/>)}</div><button disabled={pageIndex===pages.length-1} onClick={()=>turn(1)}><span>Turn page</span><ChevronRight/></button></nav><p className="book-swipe-hint">Swipe left or right to turn the page</p><LearningBuddy lessonTitle={lesson.title} pageTitle={page.title||lesson.title} pageKind={page.kind} pageNumber={pageIndex+1} pageCount={pages.length} challenge={challenge} answer={answer} onTurn={turn} onAnswer={setAnswer}/></main></div>
+ </section><nav className="book-navigation"><button disabled={pageIndex===0} onClick={()=>turn(-1)}><ChevronLeft/><span>Back</span></button><div className="book-page-dots">{pages.map((_,i)=><button key={i} aria-label={'Go to page '+(i+1)} aria-current={i===pageIndex?'page':undefined} className={i===pageIndex?'active':''} onClick={()=>setPageIndex(i)}/>)}</div><button disabled={pageIndex===pages.length-1} onClick={()=>turn(1)}><span>Turn page</span><ChevronRight/></button></nav><p className="book-swipe-hint">Swipe left or right to turn the page</p><LearningBuddy lessonTitle={lesson.title} pageTitle={page.title||lesson.title} pageKind={page.kind} challenge={challenge} answer={answer} onTurn={turn} onAnswer={setAnswer}/></main></div>
 }
