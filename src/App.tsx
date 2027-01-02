@@ -22,8 +22,8 @@ const challenges = [
 ] as const
 type Page = { kind: 'cover'|'reading'|'play'|'challenge'|'finish'; title?: string; html?: string }
 function buildPages(md: string, title: string, index: number): Page[] {
- const parts = md.replace(/^---\\s*[\\s\\S]*?---\\s*/m,'').trim().split(/(?=^#{2,3}\\s)/m).map(x=>x.trim()).filter(Boolean)
- const reading: Page[] = parts.map((part,i)=>({kind:'reading',title:part.match(/^#{2,3}\\s+(.+)$/m)?.[1] || (i===0?'Let’s explore':'Look a little closer'),html:marked.parse(part.replace(/^#{1,3}\\s+.+$/m,'').trim() || part) as string}))
+ const parts = md.replace(/^---\s*[\s\S]*?---\s*/m,'').trim().split(/(?=^#{2,3}\s)/m).map(x=>x.trim()).filter(Boolean)
+ const reading: Page[] = parts.map((part,i)=>({kind:'reading',title:part.match(/^#{2,3}\s+(.+)$/m)?.[1] || (i===0?'Let’s explore':'Look a little closer'),html:marked.parse(part.replace(/^#{1,3}\s+.+$/m,'').trim() || part) as string}))
  return [{kind:'cover',title},...reading,...(index===8?[{kind:'play' as const}]:[]),{kind:'challenge'},{kind:'finish'}]
 }
 function LessonArt({index}:{index:number}) {
